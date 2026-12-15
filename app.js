@@ -18,7 +18,12 @@ const extOf = (p) => (p.split(".").pop() || "").toLowerCase();
 const baseName = (p) => p.split("/").pop().replace(/\.[^.]+$/, "").replace(/_/g, " ");
 const fileUrl = (p) => p.split("/").map(encodeURIComponent).join("/");
 
+const SITE_NAMES = {};
 function fileChip(path) {
+  if (/^https?:\/\//.test(path)) {
+    const name = SITE_NAMES[path] || path.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    return `<a class="file site" href="${esc(path)}" target="_blank" rel="noopener"><span class="ext link">🔗</span>${esc(name)}</a>`;
+  }
   const ext = extOf(path);
   const exists = fileSet === null || fileSet.has(path);
   if (!exists) {
@@ -103,6 +108,22 @@ function renderYearly(d) {
     <div class="related"><strong>관련 파일</strong>${fileList(d.files)}</div>`;
 }
 
+/* ---------- 활용 사이트 ---------- */
+function renderSites(sites) {
+  const cards = sites.map((s) => `
+    <div class="card site-card">
+      <h4><span class="site-icon">${esc(s.icon || "🔗")}</span>${esc(s.name)}</h4>
+      <p>${esc(s.what)}</p>
+      <div class="site-when"><strong>언제 쓰나요?</strong><ul class="todo">${s.when.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">사이트 열기</a>
+      <span class="notice site-url">${esc(s.url.replace(/^https?:\/\//, ""))}</span>
+    </div>`).join("");
+  $("#sites").innerHTML = `
+    <h2>활용 사이트</h2>
+    <p class="lead">수업과 운영에 함께 쓰는 사이트예요. 각 탭의 할 일 옆에도 🔗 로 연결해 두었어요.</p>
+    <div class="grid two">${cards}</div>`;
+}
+
 /* ---------- 자료실 ---------- */
 function renderLibrary() {
   const groups = {};
@@ -170,7 +191,7 @@ document.querySelectorAll(".tabs button").forEach((b) =>
 
 async function main() {
   const tab = (location.hash || "#flow").slice(1);
-  showTab(["flow", "monthly", "yearly", "library"].includes(tab) ? tab : "flow");
+  showTab(["flow", "monthly", "yearly", "sites", "library"].includes(tab) ? tab : "flow");
   const [data, files] = await Promise.all([fetch("data/manual.json", { cache: "no-cache" }).then((r) => r.json()), loadFiles()]);
   fileSet = files;
   $("#title").textContent = data.info.title;
@@ -178,9 +199,11 @@ async function main() {
   $("#contact").textContent = data.info.contact;
   $("#updated").textContent = "최종 수정 " + data.info.updated;
   document.title = data.info.title;
+  (data.sites || []).forEach((x) => (SITE_NAMES[x.url] = x.name));
   renderFlow(data.flow);
   renderMonthly(data.monthly);
   renderYearly(data.yearly);
+  renderSites(data.sites || []);
   renderLibrary();
 }
 main();

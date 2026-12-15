@@ -116,3 +116,12 @@ ul.todo { margin: 6px 0 0; padding-left: 20px; }
 @media print {
   .top { position: static; } .tabs { display: none; } .panel { display: block !important; page-break-after: always; }
 }
+
+/* 활용 사이트 */
+.file.site { border-color: #cfe3d8; background: var(--brand-soft); }
+.file .ext.link { background: transparent; padding: 0; font-size: 12px; }
+.site-card h4 { margin: 0 0 6px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+.site-icon { font-size: 22px; }
+.site-card p { margin: 0 0 10px; }
+.site-when { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 15px; }
+.site-url { margin-left: 8px; }
